@@ -17,25 +17,67 @@ export const LegalBotWidget: React.FC<LegalBotWidgetProps> = ({ webhookUrl, clie
     const { messages, isLoading, sendMessage, isOpen, setIsOpen, clearHistory } = useChat({ webhookUrl: finalWebhookUrl, clientId });
     const { ui } = config.chatbot;
 
+    // Engagement Messages Logic
+    const [currentMessageIndex, setCurrentMessageIndex] = React.useState(0);
+    const engagementMessages = [
+        "¿Necesitas ayuda legal?",
+        "Consulta gratuita aquí",
+        "Hablemos ahora",
+        "Asistente 24/7"
+    ];
+
+    React.useEffect(() => {
+        const interval = setInterval(() => {
+            setCurrentMessageIndex((prev) => (prev + 1) % engagementMessages.length);
+        }, 5000); // Change message every 5 seconds
+        return () => clearInterval(interval);
+    }, []);
+
     return (
         <>
             {/* Toggle Button (Floating) */}
             <AnimatePresence>
                 {!isOpen && (
-                    <motion.button
+                    <motion.div
                         initial={{ scale: 0, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0, opacity: 0 }}
-                        onClick={() => setIsOpen(true)}
-                        className={`fixed bottom-6 right-6 z-50 p-4 ${ui.primaryColor} text-white rounded-full shadow-lg hover:shadow-blue-500/20 transition-all duration-300 group`}
+                        className="fixed bottom-6 right-6 z-50 flex items-center gap-4"
                     >
-                        <MessageCircle size={28} className="group-hover:scale-110 transition-transform" />
+                        {/* Dynamic Engagement Label */}
+                        <div className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-full shadow-lg animate-in fade-in slide-in-from-right-4 duration-700 max-w-[180px] md:max-w-[200px] whitespace-nowrap overflow-hidden pointer-events-none">
+                            <AnimatePresence mode="wait">
+                                <motion.span
+                                    key={currentMessageIndex}
+                                    initial={{ y: 10, opacity: 0 }}
+                                    animate={{ y: 0, opacity: 1 }}
+                                    exit={{ y: -10, opacity: 0 }}
+                                    transition={{ duration: 0.3 }}
+                                    className="block text-xs md:text-sm font-medium"
+                                >
+                                    {engagementMessages[currentMessageIndex]}
+                                </motion.span>
+                            </AnimatePresence>
+                        </div>
 
-                        {/* Notification Badge if messages exist but closed */}
-                        {messages.length > 1 && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-zinc-900"></span>
-                        )}
-                    </motion.button>
+                        {/* Button Container with Pulse */}
+                        <div className="relative group">
+                            {/* Pulse Effect */}
+                            <div className={`absolute inset-0 rounded-full ${ui.primaryColor} blur-md opacity-50 group-hover:opacity-80 animate-pulse`}></div>
+
+                            <button
+                                onClick={() => setIsOpen(true)}
+                                className={`relative p-4 ${ui.primaryColor} text-white rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95`}
+                            >
+                                <MessageCircle size={28} />
+
+                                {/* Notification Badge if messages exist but closed */}
+                                {messages.length > 0 && (
+                                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-zinc-900 animate-bounce"></span>
+                                )}
+                            </button>
+                        </div>
+                    </motion.div>
                 )}
             </AnimatePresence>
 

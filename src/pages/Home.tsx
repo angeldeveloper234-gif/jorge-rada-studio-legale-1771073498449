@@ -7,7 +7,6 @@ import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/sections/Footer";
 
 import { LegalBotWidget } from "@/components/features/LegalBotWidget";
-import { StickyCallBar } from "@/components/features/StickyCallBar";
 import { CustomCursor } from "@/components/features/CustomCursor";
 import { config } from "@/config";
 
@@ -27,7 +26,6 @@ export function Home() {
                 webhookUrl={config.chatbot.webhookUrl}
                 clientId={config.landingClientId}
             />
-            <StickyCallBar />
             <CustomCursor />
         </main>
     );
